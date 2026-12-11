@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 9: List pada Python</title>
+<style>
+:root{
+  --bg:#f6f8fc; --surface:#ffffff; --surface-2:#f1f5f9; --text:#0f172a; --muted:#475569; --faint:#94a3b8;
+  --line:#e2e8f0; --primary:#4f46e5; --primary-soft:#e0e7ff; --teal:#0d9488; --teal-soft:#ccfbf1;
+  --amber:#d97706; --amber-soft:#fef3c7; --rose:#e11d48; --rose-soft:#ffe4e6; --green:#16a34a; --green-soft:#dcfce7;
+  --code-bg:#0f172a; --code-text:#e2e8f0; --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px -8px rgba(15,23,42,.12);
+}
+body.dark{
+  --bg:#0b1120; --surface:#111a2e; --surface-2:#18233c; --text:#f1f5f9; --muted:#a7b4c9; --faint:#64748b;
+  --line:#243252; --primary:#818cf8; --primary-soft:#26306b; --teal:#2dd4bf; --teal-soft:#0f3d3a;
+  --amber:#fbbf24; --amber-soft:#4a3410; --rose:#fb7185; --rose-soft:#4c1426; --green:#4ade80; --green-soft:#12361f;
+  --code-bg:#070d1a; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -8px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);overflow:hidden;transition:background .3s,color .3s}
+.topbar{position:fixed;top:0;left:0;right:0;height:56px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:50}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.95rem}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--teal));display:grid;place-items:center;color:#fff;font-size:.8rem}
+.brand small{color:var(--faint);font-weight:500;margin-left:4px}
+.top-right{display:flex;align-items:center;gap:14px}
+.xp{display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:var(--muted)}
+.xp .bar{width:90px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.xp .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--teal));transition:width .4s}
+.icon-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:6px 10px;cursor:pointer;font-size:.95rem}
+.icon-btn:hover{border-color:var(--primary)}
+.progress{position:fixed;top:56px;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--primary),var(--teal));z-index:50;transition:width .3s}
+
+.stage{position:fixed;top:59px;bottom:64px;left:0;right:0}
+.slide{position:absolute;inset:0;overflow-y:auto;padding:28px 24px 24px;opacity:0;pointer-events:none;transform:translateX(24px);transition:opacity .35s,transform .35s}
+.slide.active{opacity:1;pointer-events:auto;transform:none}
+.slide.prev{transform:translateX(-24px)}
+.wrap{max-width:1080px;margin:0 auto}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);background:var(--primary-soft);padding:5px 12px;border-radius:99px;margin-bottom:14px}
+h1{font-size:3rem;line-height:1.1;letter-spacing:-.02em;margin-bottom:14px}
+h2{font-size:1.9rem;letter-spacing:-.015em;margin-bottom:8px}
+h3{font-size:1.05rem;margin-bottom:8px}
+.lead{font-size:1.1rem;color:var(--muted);line-height:1.6;margin-bottom:18px;max-width:820px}
+p{color:var(--muted);line-height:1.65;margin-bottom:10px}
+b,strong{color:var(--text)}
+ul.clean{list-style:none;display:grid;gap:8px;margin:8px 0}
+ul.clean li{display:flex;gap:10px;color:var(--muted);line-height:1.55}
+ul.clean li::before{content:"";flex:0 0 8px;height:8px;margin-top:8px;border-radius:50%;background:var(--primary)}
+code.i{font-family:'JetBrains Mono','Consolas',monospace;font-size:.88em;background:var(--surface-2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--rose)}
+
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.g2,.g3,.g4{grid-template-columns:1fr}h1{font-size:2.2rem}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.card .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:1.2rem;margin-bottom:10px}
+.callout{border-radius:14px;padding:14px 18px;display:flex;gap:12px;align-items:flex-start;margin:12px 0;border:1px solid}
+.callout p{margin:0;color:inherit}.callout b{color:inherit}
+.callout.info{background:var(--primary-soft);border-color:var(--primary);color:var(--text)}
+.callout.warn{background:var(--amber-soft);border-color:var(--amber);color:var(--text)}
+.callout.bad{background:var(--rose-soft);border-color:var(--rose);color:var(--text)}
+.callout.ok{background:var(--green-soft);border-color:var(--green);color:var(--text)}
+.callout .ci{font-size:1.2rem;line-height:1.4}
+
+.code{background:var(--code-bg);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin:8px 0}
+.code .bar{display:flex;align-items:center;gap:6px;padding:9px 14px;background:rgba(255,255,255,.05);font-size:.72rem;color:#8b9bb8;font-family:'JetBrains Mono',Consolas,monospace}
+.code .bar i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.code .bar i:nth-child(1){background:#ff5f57}.code .bar i:nth-child(2){background:#febc2e}.code .bar i:nth-child(3){background:#28c840}
+.code .bar span{margin-left:8px}
+.code pre{padding:14px 18px;font-family:'JetBrains Mono',Consolas,monospace;font-size:.88rem;line-height:1.65;color:var(--code-text);overflow-x:auto;white-space:pre}
+.code pre.out{border-top:1px dashed #243252;color:#4ade80;background:rgba(0,0,0,.25)}
+.tk-kw{color:#c084fc;font-weight:600}.tk-str{color:#86efac}.tk-num{color:#fbbf24}.tk-cm{color:#64748b;font-style:italic}.tk-fn{color:#7dd3fc}
+
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;margin:12px 0}
+.lab-head{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lab-head .tag{background:var(--teal-soft);color:var(--teal);padding:3px 10px;border-radius:99px;font-size:.7rem}
+.lab-body{padding:18px}
+.cells{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:92px;align-items:flex-end;padding:6px 0}
+.cell{display:flex;flex-direction:column;align-items:stretch;min-width:84px;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:var(--surface);cursor:default;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
+.cell .neg{font-family:'JetBrains Mono',Consolas,monospace;font-size:.72rem;text-align:center;padding:3px 0;color:var(--rose);background:var(--rose-soft)}
+.cell .v{padding:12px 10px;text-align:center;font-weight:600;font-family:'JetBrains Mono',Consolas,monospace;font-size:.92rem;word-break:break-all}
+.cell .pos{font-family:'JetBrains Mono',Consolas,monospace;font-size:.8rem;text-align:center;padding:4px 0;background:var(--primary);color:#fff;font-weight:700}
+.cell.click{cursor:pointer}.cell.click:hover{transform:translateY(-3px);border-color:var(--primary)}
+.cell.sel{border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-soft);transform:translateY(-4px)}
+.cell.hit{border-color:var(--teal);background:var(--teal-soft)}
+.cell.gone{border-color:var(--rose);background:var(--rose-soft)}
+.cell.pulse{animation:pulse .6s ease}
+@keyframes pulse{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.cell.cur{border-color:var(--amber);box-shadow:0 0 0 4px var(--amber-soft)}
+.empty{color:var(--faint);font-style:italic;padding:28px 0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.ctl label{font-size:.78rem;font-weight:600;color:var(--muted)}
+input[type=text],input[type=number],select{font:inherit;font-size:.9rem;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);min-width:0}
+input[type=text]{width:130px}input[type=number]{width:84px}
+input:focus,select:focus{outline:2px solid var(--primary);outline-offset:0}
+button.b{font:inherit;font-size:.85rem;font-weight:600;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;transition:.15s}
+button.b:hover{border-color:var(--primary);color:var(--primary)}
+button.b.p{background:var(--primary);color:#fff;border-color:var(--primary)}button.b.p:hover{filter:brightness(1.1);color:#fff}
+button.b.d{color:var(--rose)}button.b.d:hover{border-color:var(--rose)}
+.console{margin-top:12px;border-radius:12px;background:var(--code-bg);color:var(--code-text);font-family:'JetBrains Mono',Consolas,monospace;font-size:.85rem;padding:12px 14px;line-height:1.6;min-height:70px;white-space:pre-wrap}
+.console .err{color:#fb7185}.console .ok{color:#4ade80}.console .cm{color:#64748b}
+input[type=range]{accent-color:var(--primary);width:200px}
+
+table.t{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);font-size:.9rem}
+table.t th{background:var(--surface-2);text-align:left;padding:10px 14px;font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.t td{padding:9px 14px;border-top:1px solid var(--line);color:var(--muted);vertical-align:top}
+table.t td:first-child{white-space:nowrap}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:99px}
+.pill.g{background:var(--green-soft);color:var(--green)}.pill.r{background:var(--rose-soft);color:var(--rose)}.pill.a{background:var(--amber-soft);color:var(--amber)}.pill.b{background:var(--primary-soft);color:var(--primary)}
+
+.matrix{display:inline-grid;gap:6px}
+.mcell{padding:12px 16px;border:2px solid var(--line);border-radius:10px;text-align:center;font-weight:600;cursor:pointer;background:var(--surface);transition:.2s;min-width:110px}
+.mcell:hover{border-color:var(--primary)}
+.mcell.sel{background:var(--primary);color:#fff;border-color:var(--primary)}
+.mcell.row{background:var(--primary-soft);border-color:var(--primary)}
+.mhead{font-family:'JetBrains Mono',Consolas,monospace;font-size:.75rem;text-align:center;color:var(--faint);font-weight:700;align-self:center}
+
+.q{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface);margin-bottom:10px}
+.q .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.q .opt{border:1px solid var(--line);background:var(--surface-2);color:var(--text);padding:7px 12px;border-radius:10px;cursor:pointer;font-family:'JetBrains Mono',Consolas,monospace;font-size:.84rem}
+.q .opt:hover{border-color:var(--primary)}
+.q .opt.right{background:var(--green-soft);border-color:var(--green)}
+.q .opt.wrong{background:var(--rose-soft);border-color:var(--rose)}
+.q.done .opt{pointer-events:none}
+
+.check{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:8px;cursor:pointer;color:var(--text)}
+.check .bx{width:24px;height:24px;border:2px solid var(--line);border-radius:7px;display:grid;place-items:center;color:transparent;font-size:.85rem}
+.check.done{background:var(--green-soft);border-color:var(--green)}.check.done .bx{background:var(--green);border-color:var(--green);color:#fff}
+
+.bottombar{position:fixed;left:0;right:0;bottom:0;height:64px;background:var(--surface);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:50}
+.counter{font-size:.85rem;color:var(--muted);font-weight:600}.counter b{color:var(--primary)}
+.sec{font-size:.85rem;color:var(--faint);font-weight:600}
+.nav{display:flex;gap:8px}
+.nav button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:1.05rem;cursor:pointer}
+.nav button:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><div class="logo">Py</div>Introduction Programming <small>Sesi 9 · List</small></div>
+  <div class="top-right">
+    <div class="xp">XP <div class="bar"><i id="xpBar"></i></div><span id="xpVal">0</span></div>
+    <button class="icon-btn" onclick="toggleTheme()" title="Mode gelap/terang">🌓</button>
+  </div>
+</header>
+<div class="progress" id="progress"></div>
+
+<main class="stage" id="stage">
+
+<!-- 1 COVER -->
+<section class="slide active"><div class="wrap" style="padding-top:36px">
+  <span class="eyebrow">Sesi 9 · Struktur Data</span>
+  <h1>List pada Python</h1>
+  <p class="lead">Struktur data paling dasar dan fleksibel untuk menyimpan banyak data dalam satu variabel. Belajar lewat teori, ilustrasi, dan simulasi yang bisa kamu coba langsung.</p>
+  <div class="grid g3" style="margin-top:22px">
+    <div class="card"><div class="ico" style="background:var(--primary-soft)">📖</div><h3>Teori lengkap</h3><p>Definisi, sifat, sintaks, metode, dan jebakan umum.</p></div>
+    <div class="card"><div class="ico" style="background:var(--teal-soft)">🧪</div><h3>Lab interaktif</h3><p>Ubah list, lihat indeks, slicing, dan loop secara visual.</p></div>
+    <div class="card"><div class="ico" style="background:var(--amber-soft)">🎯</div><h3>Latihan &amp; kuis</h3><p>Uji pemahaman dan kumpulkan XP.</p></div>
+  </div>
+  <p style="margin-top:26px;font-size:.9rem">Disusun oleh <b>Muhammad Ikhwan Fathulloh</b> · <a href="https://one.nocturnailed.com/" target="_blank" style="color:var(--primary);font-weight:600;text-decoration:none">one.nocturnailed.com</a></p>
+</div></section>
+
+<!-- 2 TUJUAN -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Peta Belajar</span>
+  <h2>Apa yang akan kamu pelajari</h2>
+  <p class="lead">Setelah sesi ini kamu mampu membuat, membaca, mengubah, dan memproses kumpulan data memakai list.</p>
+  <div class="grid g2">
+    <div class="card"><h3>🎯 Tujuan pembelajaran</h3>
+      <ul class="clean">
+        <li>Menjelaskan apa itu list dan kapan memakainya</li>
+        <li>Mengakses item dengan indeks positif dan negatif</li>
+        <li>Menambah, mengubah, dan menghapus item</li>
+        <li>Memotong list (slicing) dan menggabungkan list</li>
+        <li>Memakai list bersarang dan list berisi dictionary</li>
+      </ul></div>
+    <div class="card"><h3>🗺️ Alur sesi</h3>
+      <ul class="clean">
+        <li><b>Konsep:</b> masalah, definisi, sintaks</li>
+        <li><b>Akses:</b> indeks, len, in, perulangan</li>
+        <li><b>Ubah:</b> mutable, tambah, hapus, jebakan</li>
+        <li><b>Olah:</b> slicing, operasi, nested list</li>
+        <li><b>Terapkan:</b> studi kasus, latihan, kuis</li>
+      </ul></div>
+  </div>
+  <div class="callout info"><span class="ci">💡</span><p><b>Pertanyaan pemantik:</b> bagaimana kalau kita perlu menyimpan 100 nama teman? Apakah harus membuat 100 variabel?</p></div>
+</div></section>
+
+<!-- 3 MASALAH -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Konsep</span>
+  <h2>Masalah: terlalu banyak variabel</h2>
+  <p class="lead">Satu variabel hanya menyimpan satu nilai. Untuk data yang banyak, cara ini cepat menjadi tidak praktis.</p>
+  <div class="grid g2">
+    <div>
+      <span class="pill r">Tanpa list</span>
+      <div class="code"><div class="bar"><i></i><i></i><i></i><span>variabel.py</span></div><pre data-py>buah_apple = "Apel"
+buah_mangga = "Mangga"
+buah_jeruk = "Jeruk"
+buah_manggis = "Manggis"
+buah_semangka = "Semangka"
+
+print(f"Buah Apple: {buah_apple}")
+print(f"Buah Mangga: {buah_mangga}")
+# ... dan seterusnya, satu per satu</pre></div>
+      <p style="font-size:.9rem">Menambah satu buah berarti menambah variabel dan baris <code class="i">print</code> baru.</p>
+    </div>
+    <div>
+      <span class="pill g">Dengan list</span>
+      <div class="code"><div class="bar"><i></i><i></i><i></i><span>list.py</span></div><pre data-py>buah = ["Apel", "Mangga", "Jeruk",
+        "Manggis", "Semangka"]
+
+for item in buah:
+    print(f"Buah {item}")</pre>
+      <pre class="out">Buah Apel
+Buah Mangga
+Buah Jeruk
+Buah Manggis
+Buah Semangka</pre></div>
+      <p style="font-size:.9rem">Satu variabel, satu perulangan, berapa pun jumlah datanya.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 4 APA ITU LIST -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Teori</span>
+  <h2>Apa itu list?</h2>
+  <p class="lead"><b>List</b> adalah koleksi item yang berurutan dan dapat diubah, ditulis di dalam tanda kurung siku <code class="i">[ ]</code>. Bayangkan sebuah rak dengan laci bernomor: setiap laci punya nomor urut dan bisa diisi apa saja.</p>
+  <div class="lab"><div class="lab-head">Ilustrasi: rak berlaci <span class="tag">Analogi</span></div>
+    <div class="lab-body"><div class="cells" id="analogyCells"></div>
+    <p style="text-align:center;margin:8px 0 0;font-size:.9rem">Nomor biru = <b>indeks</b> (alamat laci). Isi laci = <b>item</b>. Seluruh rak = <b>satu variabel list</b>.</p></div></div>
+  <div class="grid g3">
+    <div class="card"><div class="ico" style="background:var(--primary-soft)">🗂️</div><h3>Ordered (berurutan)</h3><p>Posisi item tetap sesuai urutan dimasukkan. Indeks dimulai dari 0.</p></div>
+    <div class="card"><div class="ico" style="background:var(--teal-soft)">🔀</div><h3>Heterogen</h3><p>Boleh campuran tipe: teks, angka, boolean, bahkan list lain.</p></div>
+    <div class="card"><div class="ico" style="background:var(--amber-soft)">✏️</div><h3>Mutable</h3><p>Isi bisa diubah, ditambah, dan dihapus setelah list dibuat.</p></div>
+  </div>
+</div></section>
+
+<!-- 5 SINTAKS -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Teori</span>
+  <h2>Membuat list</h2>
+  <p class="lead">Tulis item di dalam <code class="i">[ ]</code> dan pisahkan dengan koma. Item boleh bertipe berbeda.</p>
+  <div class="grid g2">
+    <div>
+      <div class="code"><div class="bar"><i></i><i></i><i></i><span>membuat_list.py</span></div><pre data-py># List kosong
+L_warna = []
+
+# Satu item
+L_hobi = ["membaca"]
+
+# Banyak item
+L_buah = ["jeruk", "apel", "mangga", "duren"]
+
+# Campuran tipe data
+L_laci = ["book", 17, True, 34.12]
+print(type(L_laci[1]))
+
+# Dari range
+angka = list(range(1, 11))</pre>
+      <pre class="out">&lt;class 'int'&gt;</pre></div>
+    </div>
+    <div class="lab" style="margin:8px 0"><div class="lab-head">Cek tipe tiap item <span class="tag">Interaktif</span></div>
+      <div class="lab-body"><p style="font-size:.9rem">Klik sebuah item di <code class="i">L_laci</code> untuk melihat tipe datanya.</p>
+        <div class="cells" id="typeCells"></div>
+        <div class="console" id="typeOut"><span class="cm">&gt;&gt;&gt; klik salah satu item di atas</span></div></div></div>
+  </div>
+  <div class="callout info"><span class="ci">📌</span><p>List yang dibuat dengan <code class="i">[]</code> tetap berupa <b>satu objek</b>, walaupun isinya banyak. Fungsi <code class="i">len(L)</code> menghitung jumlah itemnya.</p></div>
+</div></section>
+
+<!-- 6 INDEKS -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Akses Data</span>
+  <h2>Indeks: alamat setiap item</h2>
+  <p class="lead">Indeks positif dimulai dari <b>0</b> di kiri. Indeks negatif dimulai dari <b>-1</b> di kanan (item terakhir). Keduanya menunjuk item yang sama.</p>
+  <div class="lab"><div class="lab-head">Simulator indeks <span class="tag">Interaktif</span></div>
+    <div class="lab-body">
+      <div class="cells" id="idxCells"></div>
+      <div class="ctl" style="justify-content:center"><label>Coba indeks:</label><code class="i">buah[</code><input type="number" id="idxInput" value="2"><code class="i">]</code><button class="b p" onclick="idxRun()">Jalankan</button></div>
+      <div class="console" id="idxOut"></div>
+    </div></div>
+  <div class="grid g2">
+    <div class="callout warn"><span class="ci">⚠️</span><p>Indeks <b>1</b> berarti item <b>kedua</b>. Item terakhir pada list berisi 5 item adalah indeks <b>4</b>, bukan 5.</p></div>
+    <div class="callout bad"><span class="ci">⛔</span><p>Indeks di luar jangkauan menghasilkan <b>IndexError</b>. Coba ketik <code class="i">5</code> atau <code class="i">-6</code>.</p></div>
+  </div>
+</div></section>
+
+<!-- 7 AKSES, LEN, IN -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Akses Data</span>
+  <h2>Mengakses item, len, dan in</h2>
+  <div class="grid g2">
+    <div>
+      <div class="code"><div class="bar"><i></i><i></i><i></i><span>akses.py</span></div><pre data-py>buah = ["apel", "anggur", "mangga", "jeruk"]
+
+print(buah[0])      # item pertama
+print(buah[2])      # item ketiga
+print(buah[-1])     # item terakhir
+print(len(buah))    # jumlah item
+print("mangga" in buah)   # cek keberadaan
+print("pisang" in buah)</pre>
+      <pre class="out">apel
+mangga
+jeruk
+4
+True
+False</pre></div>
+    </div>
+    <table class="t">
+      <tr><th>Ekspresi</th><th>Arti</th></tr>
+      <tr><td><code class="i">L[i]</code></td><td>Ambil item pada indeks <code class="i">i</code></td></tr>
+      <tr><td><code class="i">L[-1]</code></td><td>Ambil item terakhir</td></tr>
+      <tr><td><code class="i">len(L)</code></td><td>Jumlah item dalam list</td></tr>
+      <tr><td><code class="i">x in L</code></td><td><b>True</b> jika <code class="i">x</code> ada di list</td></tr>
+      <tr><td><code class="i">L.index(x)</code></td><td>Indeks pertama dari <code class="i">x</code> (error jika tidak ada)</td></tr>
+      <tr><td><code class="i">L.count(x)</code></td><td>Berapa kali <code class="i">x</code> muncul</td></tr>
+    </table>
+  </div>
+  <div class="callout ok"><span class="ci">✅</span><p>Aturan praktis: indeks valid adalah <b>-len(L)</b> sampai <b>len(L) - 1</b>.</p></div>
+</div></section>
+
+<!-- 8 LOOP -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Akses Data</span>
+  <h2>Menelusuri list dengan perulangan</h2>
+  <p class="lead">Variabel <code class="i">item</code> menerima satu nilai list pada setiap putaran, dari kiri ke kanan, sampai item habis.</p>
+  <div class="grid g2">
+    <div>
+      <div class="code"><div class="bar"><i></i><i></i><i></i><span>loop.py</span></div><pre data-py># Cara 1: langsung ambil item
+for item in buah:
+    print(f"Buah {item}")
+
+# Cara 2: lewat indeks
+for i in range(len(buah)):
+    print(f"Buah {i+1}: {buah[i]}")</pre></div>
+      <p style="font-size:.9rem"><b>Cara 1</b> lebih ringkas. <b>Cara 2</b> dipakai saat nomor indeks ikut dibutuhkan. Alternatifnya: <code class="i">for i, item in enumerate(buah)</code>.</p>
+    </div>
+    <div class="lab" style="margin:8px 0"><div class="lab-head">Animasi <code style="text-transform:none">for item in buah</code> <span class="tag">Interaktif</span></div>
+      <div class="lab-body">
+        <div class="cells" id="loopCells"></div>
+        <div class="console" id="loopOut"></div>
+        <div class="ctl"><button class="b p" onclick="loopStep()">Langkah berikutnya ▶</button><button class="b" onclick="loopReset()">Ulang</button></div>
+      </div></div>
+  </div>
+</div></section>
+
+<!-- 9 MUTABLE -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Ubah Data</span>
+  <h2>Mutable: list bisa diubah</h2>
+  <p class="lead">Berbeda dengan string, isi list boleh diganti setelah dibuat. Cukup tunjuk indeksnya dan beri nilai baru.</p>
+  <div class="lab"><div class="lab-head">Ganti isi list <span class="tag">Interaktif</span></div>
+    <div class="lab-body">
+      <div class="cells" id="mutCells"></div>
+      <div class="ctl" style="justify-content:center"><code class="i">buah[</code><input type="number" id="mutIdx" value="2"><code class="i">] =</code><input type="text" id="mutVal" value="sawo"><button class="b p" onclick="mutRun()">Jalankan</button><button class="b" onclick="mutReset()">Reset</button></div>
+      <div class="console" id="mutOut"></div>
+    </div></div>
+  <div class="callout info"><span class="ci">💡</span><p><b>Mutable</b> = dapat diubah di tempat. <b>Immutable</b> (misalnya string dan tuple) = tidak bisa. <code class="i">teks[0] = "x"</code> pada string akan error, tetapi <code class="i">list[0] = "x"</code> berhasil.</p></div>
+</div></section>
+
+<!-- 10 PLAYGROUND -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Ubah Data</span>
+  <h2>Lab: tambah dan hapus item</h2>
+  <p class="lead">Isi kolom lalu tekan tombol. Perhatikan bagaimana indeks bergeser dan lihat kode Python yang setara.</p>
+  <div class="lab"><div class="lab-head">Playground list <span class="tag">Interaktif</span></div>
+    <div class="lab-body">
+      <div class="cells" id="pgCells"></div>
+      <div class="ctl" style="justify-content:center">
+        <label>Nilai</label><input type="text" id="pgVal" value="melon">
+        <label>Indeks</label><input type="number" id="pgIdx" value="1">
+      </div>
+      <div class="ctl" style="justify-content:center">
+        <button class="b p" onclick="pg('append')">append(nilai)</button>
+        <button class="b p" onclick="pg('insert')">insert(indeks, nilai)</button>
+        <button class="b d" onclick="pg('remove')">remove(nilai)</button>
+        <button class="b d" onclick="pg('pop')">pop(indeks)</button>
+        <button class="b d" onclick="pg('del')">del L[indeks]</button>
+        <button class="b" onclick="pg('clear')">clear()</button>
+        <button class="b" onclick="pg('reset')">Reset</button>
+      </div>
+      <div class="console" id="pgOut"></div>
+    </div></div>
+  <p style="font-size:.88rem">Tips: kosongkan kolom indeks agar <code class="i">pop()</code> mengambil item terakhir.</p>
+</div></section>
+
+<!-- 11 METODE -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Referensi</span>
+  <h2>Ringkasan metode list</h2>
+  <table class="t">
+    <tr><th>Metode</th><th>Fungsi</th><th>Mengubah list?</th><th>Contoh</th></tr>
+    <tr><td><code class="i">append(x)</code></td><td>Tambah di akhir</td><td><span class="pill g">Ya</span></td><td><code class="i">L.append("sawo")</code></td></tr>
+    <tr><td><code class="i">insert(i, x)</code></td><td>Sisipkan di indeks <code class="i">i</code>; item sesudahnya bergeser</td><td><span class="pill g">Ya</span></td><td><code class="i">L.insert(0, "nanas")</code></td></tr>
+    <tr><td><code class="i">extend(iter)</code></td><td>Tambah banyak item sekaligus</td><td><span class="pill g">Ya</span></td><td><code class="i">L.extend(["a","b"])</code></td></tr>
+    <tr><td><code class="i">remove(x)</code></td><td>Hapus kemunculan <b>pertama</b> dari nilai <code class="i">x</code></td><td><span class="pill g">Ya</span></td><td><code class="i">L.remove("b")</code></td></tr>
+    <tr><td><code class="i">pop(i)</code></td><td>Hapus indeks <code class="i">i</code> (default terakhir) dan <b>mengembalikan</b> nilainya</td><td><span class="pill g">Ya</span></td><td><code class="i">x = L.pop(1)</code></td></tr>
+    <tr><td><code class="i">del L[i]</code></td><td>Hapus berdasarkan indeks (pernyataan, bukan metode)</td><td><span class="pill g">Ya</span></td><td><code class="i">del L[3]</code></td></tr>
+    <tr><td><code class="i">sort()</code></td><td>Urutkan naik (<code class="i">reverse=True</code> untuk turun)</td><td><span class="pill g">Ya</span></td><td><code class="i">L.sort()</code></td></tr>
+    <tr><td><code class="i">reverse()</code></td><td>Balik urutan</td><td><span class="pill g">Ya</span></td><td><code class="i">L.reverse()</code></td></tr>
+    <tr><td><code class="i">index(x)</code> / <code class="i">count(x)</code></td><td>Cari posisi / hitung kemunculan</td><td><span class="pill b">Tidak</span></td><td><code class="i">L.count("asep")</code></td></tr>
+    <tr><td><code class="i">copy()</code></td><td>Salin list (salinan dangkal)</td><td><span class="pill b">Tidak</span></td><td><code class="i">B = A.copy()</code></td></tr>
+  </table>
+  <div class="callout warn"><span class="ci">⚠️</span><p>Metode yang mengubah list (<code class="i">append</code>, <code class="i">sort</code>, dan lainnya) mengembalikan <b>None</b>. Jadi <code class="i">L = L.sort()</code> membuat <code class="i">L</code> menjadi None. Cukup tulis <code class="i">L.sort()</code>.</p></div>
+</div></section>
+
+<!-- 12 HAPUS: TEORI -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Ubah Data</span>
+  <h2>Menghapus: remove vs pop vs del</h2>
+  <div class="grid g3">
+    <div class="card"><span class="pill b">By nilai</span><h3 style="margin-top:8px"><code class="i">remove(x)</code></h3><p>Cari nilai <code class="i">x</code>, hapus yang <b>pertama</b>. Error <b>ValueError</b> jika tidak ada.</p></div>
+    <div class="card"><span class="pill a">By indeks + nilai kembali</span><h3 style="margin-top:8px"><code class="i">pop(i)</code></h3><p>Hapus lalu mengembalikan item. Cocok jika nilainya masih dipakai (misalnya stack).</p></div>
+    <div class="card"><span class="pill r">By indeks</span><h3 style="margin-top:8px"><code class="i">del L[i]</code></h3><p>Hapus item pada indeks. Bisa juga untuk irisan: <code class="i">del L[1:3]</code>.</p></div>
+  </div>
+  <div class="code"><div class="bar"><i></i><i></i><i></i><span>hapus.py</span></div><pre data-py>names = ["asep", "tekno", "asep", "budi"]
+names.remove("asep")      # hanya "asep" pertama yang hilang
+print(names)
+
+L_a = ["a", "b", "c", "d"]
+x = L_a.pop(2)            # x = "c"
+del L_a[0]
+print(x, L_a)</pre>
+  <pre class="out">['tekno', 'asep', 'budi']
+c ['b', 'd']</pre></div>
+</div></section>
+
+<!-- 13 JEBAKAN LOOP -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Jebakan Umum</span>
+  <h2>Jangan menghapus item saat sedang looping</h2>
+  <p class="lead">Setiap item dihapus, item di kanannya bergeser ke kiri. Penunjuk loop tetap maju, sehingga item yang bergeser <b>terlewati</b>.</p>
+  <div class="grid g2">
+    <div class="code" style="align-self:start"><div class="bar"><i></i><i></i><i></i><span>salah.py</span></div><pre data-py>names = ["asep", "asep", "budi", "asep", "asep"]
+
+for name in names:
+    if name == "asep":
+        names.remove("asep")
+
+print(names)   # harapan: ['budi']</pre>
+    <pre class="out">['budi', 'asep', 'asep']</pre></div>
+    <div class="lab" style="margin:8px 0"><div class="lab-head">Jejak eksekusi <span class="tag">Interaktif</span></div>
+      <div class="lab-body">
+        <div class="cells" id="trapCells"></div>
+        <div class="console" id="trapOut"></div>
+        <div class="ctl"><button class="b p" onclick="trapStep()">Langkah berikutnya ▶</button><button class="b" onclick="trapReset()">Ulang</button></div>
+      </div></div>
+  </div>
+  <div class="callout ok"><span class="ci">✅</span><p><b>Solusi:</b> buat list baru dengan filter, <code class="i">names = [n for n in names if n != "asep"]</code>, atau loop pada salinan <code class="i">for n in names[:]</code>.</p></div>
+</div></section>
+
+<!-- 14 SLICING -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Olah Data</span>
+  <h2>Slicing: memotong list</h2>
+  <p class="lead">Format <code class="i">list[awal:akhir]</code>. Item pada indeks <b>awal</b> ikut, indeks <b>akhir</b> tidak ikut. Hasilnya list baru.</p>
+  <div class="lab"><div class="lab-head">Slicing visual <span class="tag">Interaktif</span></div>
+    <div class="lab-body">
+      <div class="cells" id="sliceCells"></div>
+      <div class="ctl" style="justify-content:center">
+        <label>awal <b id="sA">2</b></label><input type="range" id="sliceA" min="0" max="9" value="2" oninput="sliceRun()">
+        <label>akhir <b id="sB">5</b></label><input type="range" id="sliceB" min="0" max="9" value="5" oninput="sliceRun()">
+      </div>
+      <div class="console" id="sliceOut"></div>
+    </div></div>
+  <div class="grid g3">
+    <div class="card"><code class="i">L[:3]</code><p style="margin-top:6px">dari awal sampai indeks 2</p></div>
+    <div class="card"><code class="i">L[3:]</code><p style="margin-top:6px">dari indeks 3 sampai akhir</p></div>
+    <div class="card"><code class="i">L[::2]</code><p style="margin-top:6px">lompat 2 langkah (indeks 0, 2, 4, ...)</p></div>
+  </div>
+</div></section>
+
+<!-- 15 OPERASI -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Olah Data</span>
+  <h2>Operasi list: + dan *</h2>
+  <div class="grid g2">
+    <div>
+      <div class="code"><div class="bar"><i></i><i></i><i></i><span>operasi.py</span></div><pre data-py>list_lagu = ["No Women, No Cry", "Dear God"]
+playlist_favorit = ["Break Out", "Now Loading!!!"]
+
+# + menggabungkan, menghasilkan list baru
+semua_lagu = list_lagu + playlist_favorit
+
+# * mengulang isi list
+now_playing = playlist_favorit * 2</pre>
+      <pre class="out">semua_lagu  = ['No Women, No Cry', 'Dear God', 'Break Out', 'Now Loading!!!']
+now_playing = ['Break Out', 'Now Loading!!!', 'Break Out', 'Now Loading!!!']</pre></div>
+    </div>
+    <div class="lab" style="margin:8px 0"><div class="lab-head">Perkalian list <span class="tag">Interaktif</span></div>
+      <div class="lab-body">
+        <p style="font-size:.9rem"><code class="i">["Break Out", "Now Loading!!!"] * n</code></p>
+        <div class="ctl"><label>n = <b id="mulN">3</b></label><input type="range" id="mulRange" min="0" max="5" value="3" oninput="mulRun()"></div>
+        <div class="cells" id="mulCells" style="justify-content:flex-start"></div>
+        <div class="console" id="mulOut"></div>
+      </div></div>
+  </div>
+  <div class="callout info"><span class="ci">💡</span><p>Penggabungan dengan <code class="i">+</code> membuat list baru. Untuk menambah ke list yang sudah ada gunakan <code class="i">extend()</code>. List tidak mendukung <code class="i">-</code> atau <code class="i">/</code>.</p></div>
+</div></section>
+
+<!-- 16 NESTED -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Olah Data</span>
+  <h2>List multi dimensi (nested list)</h2>
+  <p class="lead">Item sebuah list boleh berupa list lain, sehingga cocok untuk tabel dan matriks. Akses dengan dua indeks: <code class="i">L[baris][kolom]</code>.</p>
+  <div class="grid g2">
+    <div class="lab" style="margin:8px 0"><div class="lab-head">Grid interaktif <span class="tag">Klik sel</span></div>
+      <div class="lab-body" style="text-align:center">
+        <div id="matrix" class="matrix"></div>
+        <div class="console" id="matOut" style="text-align:left"></div>
+      </div></div>
+    <div>
+      <div class="code"><div class="bar"><i></i><i></i><i></i><span>nested.py</span></div><pre data-py>list_minuman = [
+    ["Kopi", "Susu", "Teh"],             # baris 0
+    ["Jus Apel", "Jus Melon", "Jus Jeruk"],  # baris 1
+    ["Es Kopi", "Es Campur", "Es Teler"]     # baris 2
+]
+
+print(list_minuman[2][0])   # Es Kopi
+
+for menu in list_minuman:        # tiap baris
+    for minuman in menu:         # tiap kolom
+        print(minuman)</pre></div>
+      <p style="font-size:.9rem">Loop bersarang: loop luar menelusuri <b>baris</b>, loop dalam menelusuri <b>item dalam baris</b>.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 17 STUDI KASUS -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Studi Kasus</span>
+  <h2>Hasil ujian mahasiswa</h2>
+  <p class="lead">Pola yang sering dipakai: <b>list</b> sebagai wadah, <b>dictionary</b> untuk tiap data, dan <b>perulangan</b> untuk memprosesnya. Hasil ujian = 40% MID + 60% Final.</p>
+  <div class="grid g2">
+    <div class="lab" style="margin:8px 0"><div class="lab-head">Input data <span class="tag">Interaktif</span></div>
+      <div class="lab-body">
+        <div class="ctl" style="margin-top:0"><label>Nama</label><input type="text" id="csName" value="Ikhwan"><label>MID</label><input type="number" id="csMid" value="70"><label>Final</label><input type="number" id="csFin" value="90"></div>
+        <div class="ctl"><button class="b p" onclick="csAdd()">append ke data_mahasiswa</button><button class="b" onclick="csReset()">Kosongkan</button></div>
+        <table class="t" style="margin-top:12px" id="csTable"></table>
+        <div class="console" id="csOut"></div>
+      </div></div>
+    <div>
+      <div class="code"><div class="bar"><i></i><i></i><i></i><span>nilai.py</span></div><pre data-py>data_mahasiswa = []
+
+hasil = (0.40 * mid) + (0.60 * final)
+
+if hasil >= 80:   grade = "A"
+elif hasil >= 70: grade = "B"
+elif hasil >= 60: grade = "C"
+elif hasil >= 50: grade = "D"
+else:             grade = "E"
+
+data_mahasiswa.append({
+    "nama": nama, "mid": mid,
+    "final": final, "hasil_ujian": hasil,
+    "grade": grade
+})</pre></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 18 KESALAHAN UMUM -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Jebakan Umum</span>
+  <h2>Kesalahan yang sering terjadi</h2>
+  <table class="t">
+    <tr><th>Kesalahan</th><th>Penyebab</th><th>Perbaikan</th></tr>
+    <tr><td><code class="i">IndexError</code></td><td>Indeks di luar jangkauan, mis. <code class="i">L[5]</code> pada 5 item</td><td>Periksa <code class="i">len(L)</code>; indeks terakhir <code class="i">len(L)-1</code></td></tr>
+    <tr><td><code class="i">ValueError</code></td><td><code class="i">remove(x)</code> atau <code class="i">index(x)</code> dengan nilai yang tidak ada</td><td>Cek dahulu dengan <code class="i">if x in L</code></td></tr>
+    <tr><td>Alias list</td><td><code class="i">B = A</code> tidak menyalin; A dan B menunjuk list yang sama</td><td>Gunakan <code class="i">B = A.copy()</code> atau <code class="i">A[:]</code></td></tr>
+    <tr><td><code class="i">L = L.sort()</code></td><td><code class="i">sort()</code> mengembalikan None</td><td>Tulis <code class="i">L.sort()</code> atau <code class="i">sorted(L)</code></td></tr>
+    <tr><td>Hapus saat looping</td><td>Item bergeser sehingga ada yang terlewati</td><td>Buat list baru atau loop pada salinan</td></tr>
+    <tr><td>Indeks mulai 1</td><td>Mengira item pertama berindeks 1</td><td>Ingat: indeks mulai dari <b>0</b></td></tr>
+  </table>
+  <div class="lab"><div class="lab-head">Demo alias list <span class="tag">Interaktif</span></div>
+    <div class="lab-body">
+      <div class="code" style="margin:0 0 10px"><pre data-py>A = [1, 2, 3]
+B = A          # bukan salinan!
+B.append(99)
+print(A)</pre></div>
+      <div class="ctl" style="margin:0"><button class="b p" onclick="aliasRun('alias')">Jalankan B = A</button><button class="b p" onclick="aliasRun('copy')">Jalankan B = A.copy()</button></div>
+      <div class="console" id="aliasOut"></div>
+    </div></div>
+</div></section>
+
+<!-- 19 LATIHAN -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Latihan</span>
+  <h2>Saatnya berlatih</h2>
+  <p class="lead">Kerjakan di Colab atau editor lokal. Simpan sebagai file <code class="i">session9_latihan.py</code> lalu jalankan dengan <code class="i">python3 session9_latihan.py</code>.</p>
+  <div class="grid g2">
+    <div class="card"><div class="ico" style="background:var(--primary-soft)">1</div><h3>Hobi teman-teman</h3><p>Buat list <code class="i">hobbies</code> berisi hobi teman, cetak dengan <code class="i">print</code>, tambahkan satu hobi dari <code class="i">input()</code>, lalu tampilkan jumlahnya dengan <code class="i">len</code>.</p></div>
+    <div class="card"><div class="ico" style="background:var(--teal-soft)">2</div><h3>List 2 dimensi buah</h3><p>Buat list 2 dimensi berisi jenis buah yang dikelompokkan (lokal dan impor), lalu tampilkan semuanya dengan perulangan bersarang.</p></div>
+    <div class="card"><div class="ico" style="background:var(--amber-soft)">3</div><h3>To-do list dengan menu</h3><p>Menu: 1 Lihat, 2 Tambah, 3 Ubah, 4 Hapus. Gunakan <code class="i">while</code>, fungsi, dan metode <code class="i">append</code>, <code class="i">remove</code>, serta penugasan indeks.</p></div>
+    <div class="card"><div class="ico" style="background:var(--rose-soft)">4</div><h3>Tantangan: nilai mahasiswa</h3><p>Minta jumlah mahasiswa, simpan nama dan nilai ke list, hitung rata-rata kelas, lalu tampilkan mahasiswa yang nilainya di atas rata-rata.</p></div>
+  </div>
+</div></section>
+
+<!-- 20 KUIS -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Kuis Cepat</span>
+  <h2>Uji pemahamanmu</h2>
+  <p class="lead">Jawab semua pertanyaan. Setiap jawaban benar memberi 10 XP.</p>
+  <div id="quiz"></div>
+</div></section>
+
+<!-- 21 PENUTUP -->
+<section class="slide"><div class="wrap">
+  <span class="eyebrow">Penutup</span>
+  <h2>Ringkasan sesi</h2>
+  <div class="grid g2">
+    <div class="card"><h3>📌 Poin utama</h3>
+      <ul class="clean">
+        <li>List: koleksi berurutan, heterogen, dan mutable</li>
+        <li>Indeks mulai dari 0; indeks negatif dari kanan</li>
+        <li><code class="i">append</code>, <code class="i">insert</code> menambah; <code class="i">remove</code>, <code class="i">pop</code>, <code class="i">del</code> menghapus</li>
+        <li>Slicing <code class="i">[awal:akhir]</code> menghasilkan list baru</li>
+        <li>Nested list untuk data tabel</li>
+        <li>Waspadai alias dan hapus-saat-looping</li>
+      </ul></div>
+    <div class="card"><h3>✅ Checklist</h3>
+      <div class="check" onclick="toggleCheck(this)"><div class="bx">✓</div>Bisa membuat list dan mengakses item</div>
+      <div class="check" onclick="toggleCheck(this)"><div class="bx">✓</div>Bisa menambah, mengubah, menghapus item</div>
+      <div class="check" onclick="toggleCheck(this)"><div class="bx">✓</div>Bisa slicing dan memakai nested list</div>
+      <div class="check" onclick="toggleCheck(this)"><div class="bx">✓</div>Sudah mengerjakan latihan 1 sampai 4</div>
+      <div class="check" onclick="toggleCheck(this)"><div class="bx">✓</div>Commit dan push ke GitHub folder "session-9"</div>
+    </div>
+  </div>
+  <div class="callout info"><span class="ci">🚀</span><p><b>Selanjutnya:</b> tuple, set, dan dictionary, yaitu struktur data lain di Python yang melengkapi list.</p></div>
+</div></section>
+
+</main>
+
+<footer class="bottombar">
+  <div class="counter">Slide <b id="cur">1</b> / <span id="tot">21</span></div>
+  <div class="sec" id="secName"></div>
+  <div class="nav"><button onclick="go(-1)" title="Sebelumnya">←</button><button onclick="go(1)" title="Berikutnya">→</button></div>
+</footer>
+
+<script>
+/* ===== Navigasi ===== */
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0, xp=0;
+document.getElementById('tot').textContent=slides.length;
+const sectionOf=i=>slides[i].querySelector('.eyebrow')?.textContent||'';
+function show(n){
+  cur=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,i)=>{s.classList.remove('active','prev');if(i===cur)s.classList.add('active');else if(i<cur)s.classList.add('prev');});
+  slides[cur].scrollTop=0;
+  document.getElementById('cur').textContent=cur+1;
+  document.getElementById('progress').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('secName').textContent=sectionOf(cur);
+}
+function go(d){show(cur+d)}
+function toggleTheme(){document.body.classList.toggle('dark')}
+document.addEventListener('keydown',e=>{
+  if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(-1)}
+});
+function addXP(v){xp+=v;document.getElementById('xpVal').textContent=xp;document.getElementById('xpBar').style.width=Math.min(100,xp)+'%'}
+const given={};function once(k,v){if(!given[k]){given[k]=1;addXP(v)}}
+function toggleCheck(el){if(!el.classList.contains('done')){el.classList.add('done');addXP(5)}}
+
+/* ===== Util ===== */
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const py=v=>{
+  if(Array.isArray(v))return '['+v.map(py).join(', ')+']';
+  if(typeof v==='string')return "'"+v+"'";
+  if(v===true)return 'True'; if(v===false)return 'False'; if(v===null)return 'None';
+  return String(v);
+};
+function hl(code){
+  const KW=new Set(['for','in','if','elif','else','while','def','return','import','del','not','and','or','True','False','None','print','len','range','list','type','input','int','float','append']);
+  let o='',i=0;
+  while(i<code.length){
+    const c=code[i];
+    if(c==='#'){let j=i;while(j<code.length&&code[j]!=='\n')j++;o+='<span class="tk-cm">'+esc(code.slice(i,j))+'</span>';i=j;}
+    else if(c==='"'||c==="'"){let j=i+1;while(j<code.length&&code[j]!==c)j++;o+='<span class="tk-str">'+esc(code.slice(i,j+1))+'</span>';i=j+1;}
+    else if(/[0-9]/.test(c)&&!/[A-Za-z_]/.test(code[i-1]||'')){let j=i;while(j<code.length&&/[0-9.]/.test(code[j]))j++;o+='<span class="tk-num">'+code.slice(i,j)+'</span>';i=j;}
+    else if(/[A-Za-z_]/.test(c)){let j=i;while(j<code.length&&/[A-Za-z0-9_]/.test(code[j]))j++;const w=code.slice(i,j);
+      if(['for','in','if','elif','else','while','def','return','import','del','not','and','or','True','False','None'].includes(w))o+='<span class="tk-kw">'+w+'</span>';
+      else if(KW.has(w))o+='<span class="tk-fn">'+w+'</span>';else o+=w;i=j;}
+    else{o+=esc(c);i++;}
+  }
+  return o;
+}
+document.querySelectorAll('pre[data-py]').forEach(p=>{p.innerHTML=hl(p.textContent)});
+
+/* render cells */
+function cellsHTML(arr,opt={}){
+  if(!arr.length)return '<div class="empty">list kosong: []</div>';
+  return arr.map((v,i)=>{
+    const cls=['cell'];
+    if(opt.click)cls.push('click');
+    if(opt.sel===i)cls.push('sel');
+    if(opt.cur===i)cls.push('cur');
+    if(opt.hit&&opt.hit.includes(i))cls.push('hit');
+    if(opt.gone&&opt.gone.includes(i))cls.push('gone');
+    if(opt.pulse===i)cls.push('pulse');
+    const neg=opt.neg?'<div class="neg">'+(i-arr.length)+'</div>':'';
+    const disp=typeof v==='string'?v:py(v);
+    return '<div class="'+cls.join(' ')+'" '+(opt.click?'onclick="'+opt.click+'('+i+')"':'')+'>'+neg+'<div class="v">'+esc(disp)+'</div><div class="pos">'+i+'</div></div>';
+  }).join('');
+}
+const $=id=>document.getElementById(id);
+
+/* ===== Slide 4: analogi ===== */
+$('analogyCells').innerHTML=cellsHTML(['Apel','Mangga','Jeruk','Manggis','Semangka']);
+
+/* ===== Slide 5: tipe ===== */
+const laci=['book',17,true,34.12];
+function typeName(v){return typeof v==='string'?'str':typeof v==='boolean'?'bool':Number.isInteger(v)?'int':'float'}
+function typeSel(i){
+  $('typeCells').innerHTML=cellsHTML(laci,{click:'typeSel',sel:i});
+  $('typeOut').innerHTML='<span class="cm">&gt;&gt;&gt;</span> type(L_laci['+i+'])\n<span class="ok">&lt;class \''+typeName(laci[i])+'\'&gt;</span>';
+  once('type',5);
+}
+$('typeCells').innerHTML=cellsHTML(laci,{click:'typeSel'});
+
+/* ===== Slide 6: indeks ===== */
+const buah6=['Apel','Mangga','Jeruk','Manggis','Semangka'];
+let idxSel=null;
+function idxDraw(){$('idxCells').innerHTML=cellsHTML(buah6,{click:'idxPick',sel:idxSel,neg:true})}
+function idxPick(i){idxSel=i;$('idxInput').value=i;idxRun()}
+function idxRun(){
+  const n=parseInt($('idxInput').value,10);const L=buah6.length;
+  if(isNaN(n)){$('idxOut').innerHTML='<span class="err">Masukkan angka indeks</span>';return}
+  if(n>=L||n<-L){idxSel=null;idxDraw();$('idxOut').innerHTML='<span class="cm">&gt;&gt;&gt;</span> buah['+n+']\n<span class="err">IndexError: list index out of range</span>';return}
+  idxSel=n<0?n+L:n;idxDraw();
+  $('idxOut').innerHTML='<span class="cm">&gt;&gt;&gt;</span> buah['+n+']\n<span class="ok">\''+buah6[idxSel]+'\'</span>'+(n<0?'   <span class="cm"># sama dengan buah['+idxSel+']</span>':'');
+  if(window.idxReady)once('idx',5);
+}
+idxDraw();idxRun();window.idxReady=true;
+
+/* ===== Slide 8: loop ===== */
+const loopList=['Apel','Mangga','Jeruk','Manggis'];let loopI=-1,loopLog=[];
+function loopDraw(){
+  $('loopCells').innerHTML=cellsHTML(loopList,{cur:loopI>=0&&loopI<loopList.length?loopI:undefined,hit:loopI>0?[...Array(Math.min(loopI,loopList.length)).keys()]:[]});
+  const item=loopI>=0&&loopI<loopList.length?"'"+loopList[loopI]+"'":'-';
+  $('loopOut').innerHTML='<span class="cm">item =</span> '+item+'\n'+(loopLog.length?loopLog.map(l=>'<span class="ok">'+esc(l)+'</span>').join('\n'):'<span class="cm">(belum ada output)</span>')+(loopI>=loopList.length?'\n<span class="cm"># selesai: item habis</span>':'');
+}
+function loopStep(){if(loopI>=loopList.length)return;loopI++;if(loopI<loopList.length)loopLog.push('Buah '+loopList[loopI]);else once('loop',5);loopDraw()}
+function loopReset(){loopI=-1;loopLog=[];loopDraw()}
+loopDraw();
+
+/* ===== Slide 9: mutable ===== */
+let mut=['pisang','jambu','mangga','pepaya'];let mutPulse;
+function mutDraw(){$('mutCells').innerHTML=cellsHTML(mut,{pulse:mutPulse})}
+function mutRun(){
+  const i=parseInt($('mutIdx').value,10),v=$('mutVal').value;
+  if(isNaN(i)||i>=mut.length||i<-mut.length){$('mutOut').innerHTML='<span class="cm">&gt;&gt;&gt;</span> buah['+$('mutIdx').value+'] = \''+esc(v)+'\'\n<span class="err">IndexError: list assignment index out of range</span>';return}
+  const before=[...mut];const k=i<0?i+mut.length:i;mut[k]=v;mutPulse=k;mutDraw();
+  $('mutOut').innerHTML='<span class="cm">sebelum:</span> '+esc(py(before))+'\n<span class="cm">&gt;&gt;&gt;</span> buah['+i+'] = \''+esc(v)+'\'\n<span class="ok">sesudah: '+esc(py(mut))+'</span>';
+  once('mut',5);
+}
+function mutReset(){mut=['pisang','jambu','mangga','pepaya'];mutPulse=undefined;mutDraw();$('mutOut').innerHTML='<span class="cm">list kembali ke awal</span>'}
+mutDraw();$('mutOut').innerHTML='<span class="cm">buah = '+esc(py(mut))+'</span>';
+
+/* ===== Slide 10: playground ===== */
+const pgInit=['apel','mangga','jeruk'];let pgL=[...pgInit],pgPulse,pgGone;
+function pgDraw(){$('pgCells').innerHTML=cellsHTML(pgL,{pulse:pgPulse,neg:true})}
+function pgLog(code,res,isErr){
+  $('pgOut').innerHTML='<span class="cm">&gt;&gt;&gt;</span> '+esc(code)+(res?'\n'+(isErr?'<span class="err">':'<span class="ok">')+esc(res)+'</span>':'')+'\n<span class="cm">L =</span> '+esc(py(pgL))+'   <span class="cm"># len = '+pgL.length+'</span>';
+}
+function pg(op){
+  const v=$('pgVal').value;const raw=$('pgIdx').value.trim();const idx=raw===''?null:parseInt(raw,10);
+  pgPulse=undefined;
+  if(op==='reset'){pgL=[...pgInit];pgDraw();pgLog('L = '+py(pgInit));return}
+  if(op==='clear'){pgL=[];pgDraw();pgLog('L.clear()');return}
+  if(op==='append'){pgL.push(v);pgPulse=pgL.length-1;pgDraw();pgLog('L.append("'+v+'")');once('pg',10);return}
+  if(op==='insert'){
+    if(idx===null||isNaN(idx)){pgLog('L.insert(?, "'+v+'")','TypeError: isi kolom indeks',true);return}
+    const n=pgL.length;const k=idx<0?Math.max(0,n+idx):Math.min(idx,n);
+    pgL.splice(k,0,v);pgPulse=k;pgDraw();pgLog('L.insert('+idx+', "'+v+'")');once('pg',10);return}
+  if(op==='remove'){
+    const k=pgL.indexOf(v);
+    if(k<0){pgLog('L.remove("'+v+'")','ValueError: list.remove(x): x not in list',true);return}
+    pgL.splice(k,1);pgDraw();pgLog('L.remove("'+v+'")','# hapus kemunculan pertama (indeks '+k+')');once('pg',10);return}
+  if(op==='pop'){
+    if(!pgL.length){pgLog('L.pop()','IndexError: pop from empty list',true);return}
+    let k=idx===null||isNaN(idx)?pgL.length-1:(idx<0?idx+pgL.length:idx);
+    if(k<0||k>=pgL.length){pgLog('L.pop('+idx+')','IndexError: pop index out of range',true);return}
+    const x=pgL.splice(k,1)[0];pgDraw();pgLog('x = L.pop('+(idx===null||isNaN(idx)?'':idx)+')',"x = '"+x+"'");once('pg',10);return}
+  if(op==='del'){
+    if(idx===null||isNaN(idx)){pgLog('del L[?]','TypeError: isi kolom indeks',true);return}
+    const k=idx<0?idx+pgL.length:idx;
+    if(k<0||k>=pgL.length){pgLog('del L['+idx+']','IndexError: list assignment index out of range',true);return}
+    pgL.splice(k,1);pgDraw();pgLog('del L['+idx+']');once('pg',10);return}
+}
+pgDraw();pgLog('L = '+py(pgInit));
+
+/* ===== Slide 13: jebakan loop ===== */
+const trapInit=['asep','asep','budi','asep','asep'];let trapL,trapI,trapDone;
+function trapReset(){trapL=[...trapInit];trapI=0;trapDone=false;$('trapOut').innerHTML='<span class="cm">Tekan "Langkah berikutnya" untuk menjalankan loop satu putaran.</span>';trapDraw()}
+function trapDraw(){$('trapCells').innerHTML=cellsHTML(trapL,{cur:trapDone?undefined:trapI})}
+function trapStep(){
+  if(trapDone)return;
+  if(trapI>=trapL.length){trapDone=true;trapDraw();
+    $('trapOut').innerHTML+='\n<span class="err">Loop berhenti: indeks '+trapI+' sudah di luar list.</span>\n<span class="err">names = '+esc(py(trapL))+'   # masih ada "asep"!</span>';once('trap',10);return}
+  const item=trapL[trapI];let msg='putaran indeks '+trapI+': name = \''+item+'\'';
+  if(item==='asep'){const k=trapL.indexOf('asep');trapL.splice(k,1);msg+='  → remove, list menjadi '+py(trapL)+' (item di kanan bergeser)'}
+  else msg+='  → bukan asep, dilewati';
+  trapI++;trapDraw();$('trapOut').innerHTML=esc(msg)+'\n<span class="cm">berikutnya: indeks '+trapI+'</span>';
+}
+trapReset();
+
+/* ===== Slide 14: slicing ===== */
+const warna=['merah','hijau','kuning','biru','pink','ungu','jingga','putih','hitam'];
+function sliceRun(){
+  let a=parseInt($('sliceA').value,10),b=parseInt($('sliceB').value,10);
+  $('sA').textContent=a;$('sB').textContent=b;
+  const hit=[];for(let i=a;i<b&&i<warna.length;i++)hit.push(i);
+  $('sliceCells').innerHTML=cellsHTML(warna,{hit,neg:false});
+  $('sliceOut').innerHTML='<span class="cm">&gt;&gt;&gt;</span> warna['+a+':'+b+']\n<span class="ok">'+esc(py(warna.slice(a,b)))+'</span>'+(a>=b?'   <span class="cm"># awal ≥ akhir → list kosong</span>':'');
+  if(window.sliceReady)once('slice',5);
+}
+sliceRun();window.sliceReady=true;
+
+/* ===== Slide 15: perkalian ===== */
+function mulRun(){
+  const n=parseInt($('mulRange').value,10);$('mulN').textContent=n;
+  const base=['Break Out','Now Loading!!!'];const r=[];for(let i=0;i<n;i++)r.push(...base);
+  $('mulCells').innerHTML=r.length?cellsHTML(r):'<div class="empty">[]</div>';
+  $('mulOut').innerHTML='<span class="cm">&gt;&gt;&gt;</span> playlist_favorit * '+n+'\n<span class="ok">len = '+r.length+'</span>';
+}
+mulRun();
+
+/* ===== Slide 16: nested ===== */
+const drinks=[['Kopi','Susu','Teh'],['Jus Apel','Jus Melon','Jus Jeruk'],['Es Kopi','Es Campur','Es Teler']];
+function matDraw(sr,sc){
+  let h='<div></div>'+[0,1,2].map(c=>'<div class="mhead">kolom '+c+'</div>').join('');
+  drinks.forEach((row,r)=>{h+='<div class="mhead">baris '+r+'</div>'+row.map((v,c)=>'<div class="mcell'+(sr===r&&sc===c?' sel':sr===r?' row':'')+'" onclick="matPick('+r+','+c+')">'+v+'</div>').join('')});
+  $('matrix').style.gridTemplateColumns='70px repeat(3,auto)';$('matrix').innerHTML=h;
+}
+function matPick(r,c){matDraw(r,c);$('matOut').innerHTML='<span class="cm">&gt;&gt;&gt;</span> list_minuman['+r+']\n<span class="ok">'+esc(py(drinks[r]))+'</span>\n<span class="cm">&gt;&gt;&gt;</span> list_minuman['+r+']['+c+']\n<span class="ok">\''+drinks[r][c]+'\'</span>';once('mat',5)}
+matDraw();$('matOut').innerHTML='<span class="cm">Klik sebuah sel untuk melihat indeks [baris][kolom].</span>';
+
+/* ===== Slide 17: studi kasus ===== */
+let cs=[];
+function gradeOf(h){return h>=80?'A':h>=70?'B':h>=60?'C':h>=50?'D':'E'}
+function csDraw(){
+  $('csTable').innerHTML='<tr><th>No</th><th>Nama</th><th>MID</th><th>Final</th><th>Hasil</th><th>Grade</th><th></th></tr>'+
+  (cs.length?cs.map((d,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(d.nama)+'</td><td>'+d.mid+'</td><td>'+d.final+'</td><td>'+d.hasil.toFixed(1)+'</td><td><span class="pill '+(d.grade<='B'?'g':d.grade<='D'?'a':'r')+'">'+d.grade+'</span></td><td><button class="b d" style="padding:2px 9px" onclick="csDel('+i+')">✕</button></td></tr>').join(''):'<tr><td colspan="7" style="text-align:center">belum ada data</td></tr>');
+}
+function csAdd(){
+  const nama=$('csName').value.trim(),mid=parseFloat($('csMid').value),fin=parseFloat($('csFin').value);
+  if(!nama||isNaN(mid)||isNaN(fin)||mid<0||mid>100||fin<0||fin>100){$('csOut').innerHTML='<span class="err">Nama wajib diisi dan nilai harus 0 - 100.</span>';return}
+  const hasil=0.4*mid+0.6*fin;cs.push({nama,mid,final:fin,hasil,grade:gradeOf(hasil)});csDraw();csOut();once('cs',10);
+}
+function csDel(i){cs.splice(i,1);csDraw();csOut()}
+function csReset(){cs=[];csDraw();csOut()}
+function csOut(){$('csOut').innerHTML='<span class="cm">len(data_mahasiswa) =</span> '+cs.length+(cs.length?'\n<span class="ok">'+esc('['+cs.map(d=>"{'nama': '"+d.nama+"', 'grade': '"+d.grade+"'}").join(', ')+']')+'</span>':'')}
+csDraw();csOut();
+
+/* ===== Slide 18: alias ===== */
+function aliasRun(m){
+  const A=[1,2,3];const B=m==='alias'?A:[...A];B.push(99);
+  $('aliasOut').innerHTML='<span class="cm">&gt;&gt;&gt;</span> '+(m==='alias'?'B = A':'B = A.copy()')+'; B.append(99); print(A)\n'+
+  (m==='alias'?'<span class="err">'+py(A)+'   # A ikut berubah, karena A dan B satu list yang sama</span>':'<span class="ok">'+py(A)+'   # A aman, B adalah salinan terpisah</span>');
+  once('alias',5);
+}
+
+/* ===== Slide 20: kuis ===== */
+const quiz=[
+ {q:'buah = ["a", "b", "c"]\nbuah[1] hasilnya?',o:['"a"','"b"','"c"','Error'],a:1},
+ {q:'x = [10, 20, 30]\nx[-1] hasilnya?',o:['10','20','30','Error'],a:2},
+ {q:'x = [1, 2, 3, 4, 5]\nx[1:4] hasilnya?',o:['[1, 2, 3]','[2, 3, 4]','[2, 3, 4, 5]','[1, 2, 3, 4]'],a:1},
+ {q:'L = [1, 2, 3]\nv = L.pop()\nNilai v dan L?',o:['v=1, L=[2, 3]','v=3, L=[1, 2]','v=None, L=[1, 2]','v=3, L=[1, 2, 3]'],a:1},
+ {q:'len([[1, 2], [3, 4], [5, 6]]) hasilnya?',o:['2','3','6','Error'],a:1},
+ {q:'a = [1, 2]\nb = a\nb.append(3)\nIsi a sekarang?',o:['[1, 2]','[3]','[1, 2, 3]','Error'],a:2}
+];
+$('quiz').innerHTML=quiz.map((it,qi)=>'<div class="q" id="q'+qi+'"><b>'+(qi+1)+'.</b> <span style="font-family:\'JetBrains Mono\',Consolas,monospace;font-size:.88rem;white-space:pre-wrap;color:var(--muted)">'+esc(it.q)+'</span><div class="opts">'+it.o.map((o,oi)=>'<button class="opt" onclick="ans('+qi+','+oi+')">'+esc(o)+'</button>').join('')+'</div></div>').join('');
+function ans(qi,oi){
+  const box=$('q'+qi);const btns=box.querySelectorAll('.opt');
+  btns.forEach((b,i)=>{if(i===quiz[qi].a)b.classList.add('right');else if(i===oi)b.classList.add('wrong')});
+  box.classList.add('done');if(oi===quiz[qi].a)addXP(10);
+}
+
+show(0);
+</script>
+</body>
+</html>
